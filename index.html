@@ -1,0 +1,187 @@
+html_content = """<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PapaMojo | Web Tools & Archives</title>
+    <style>
+        :root {
+            --bg-dark: #0e1015;
+            --bg-card: #161922;
+            --bg-card-hover: #1d212d;
+            --border-subtle: #2a2f3e;
+            --accent-gold: #e0b354;
+            --accent-warm: #d4893b;
+            --text-main: #ede6d8;
+            --text-muted: #9b9588;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 3rem 1.25rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 720px;
+        }
+
+        header {
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .eyebrow {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--accent-gold);
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            text-decoration: none;
+            color: inherit;
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .card:hover {
+            background-color: var(--bg-card-hover);
+            border-color: var(--accent-gold);
+            transform: translateY(-2px);
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.25rem;
+        }
+
+        .card-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .card-path {
+            display: inline-block;
+            margin-top: 0.5rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.78rem;
+            color: var(--accent-gold);
+            background-color: rgba(224, 179, 84, 0.08);
+            border: 1px solid rgba(224, 179, 84, 0.22);
+            padding: 0.15rem 0.45rem;
+            border-radius: 6px;
+        }
+
+        .arrow {
+            font-size: 1.25rem;
+            color: var(--accent-gold);
+            flex-shrink: 0;
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover .arrow {
+            transform: translateX(4px);
+        }
+
+        footer {
+            margin-top: 3rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="eyebrow">mojoallnight / PapaMojo</div>
+            <h1>PapaMojo Hub</h1>
+            <p class="subtitle">Standalone HTML/JS web apps, tools, and archives.</p>
+        </header>
+
+        <main class="grid">
+            <a href="./demon-slayer/" class="card">
+                <div>
+                    <div class="card-title">Demon Slayer Corps Archives</div>
+                    <div class="card-desc">Interactive roster, Nichirin Blade armory, Breathing Style quiz, and clan heritage records.</div>
+                    <span class="card-path">/demon-slayer/</span>
+                </div>
+                <span class="arrow" aria-hidden="true">&rarr;</span>
+            </a>
+
+            <a href="./richmeister/" class="card">
+                <div>
+                    <div class="card-title">The Richmeister Nickname Generator</div>
+                    <div class="card-desc">Standalone nickname generator web app.</div>
+                    <span class="card-path">/richmeister/</span>
+                </div>
+                <span class="arrow" aria-hidden="true">&rarr;</span>
+            </a>
+
+            <a href="./benchmark-finder/" class="card">
+                <div>
+                    <div class="card-title">Benchmark Finder v2.0</div>
+                    <div class="card-desc">Offline-capable coordinate, distance, bearing, and geodetic survey marker scouting tool.</div>
+                    <span class="card-path">/benchmark-finder/</span>
+                </div>
+                <span class="arrow" aria-hidden="true">&rarr;</span>
+            </a>
+        </main>
+
+        <footer>
+            Hosted on GitHub Pages &bull; Zero-dependency static hub
+        </footer>
+    </div>
+</body>
+</html>
+"""
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("Successfully created index.html")
