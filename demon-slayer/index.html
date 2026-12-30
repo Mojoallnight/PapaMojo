@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demon Slayer Corps Archives</title>
+    <!-- Tailwind CSS & FontAwesome Icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: { DEFAULT: '#e5c158', bright: '#ffdf7d', dark: '#a38128' },
+                        flame: { orange: '#ff3b00', yellow: '#ffb700', deep: '#8b0000' },
+                        water: { light: '#00d2ff', DEFAULT: '#0080ff', deep: '#003366' },
+                        thunder: { light: '#ffff00', DEFAULT: '#ffd700', deep: '#b8860b' },
+                        wind: { light: '#50c878', DEFAULT: '#2e8b57', deep: '#004015' },
+                        obsidian: { 900: '#07080c', 800: '#10121b', 700: '#181b29', 600: '#23273a' }
+                    },
+                    fontFamily: {
+                        cinzel: ['Cinzel', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #07080c; }
+        ::-webkit-scrollbar-thumb { background: #23273a; border-radius: 4px; border: 1px solid #e5c158; }
+        ::-webkit-scrollbar-thumb:hover { background: #e5c158; }
+
+        .gold-border-glow {
+            box-shadow: 0 0 20px rgba(229, 193, 88, 0.15), inset 0 0 15px rgba(229, 193, 88, 0.05);
+            border: 1px solid rgba(229, 193, 88, 0.3);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #ff3b00, #ffb700);
+            color: #ffffff;
+            box-shadow: 0 0 15px rgba(255, 59, 0, 0.4);
+        }
+
+        .hero-pattern {
+            background-image: radial-gradient(circle at 50% 20%, rgba(255, 59, 0, 0.12), transparent 70%),
+                              radial-gradient(circle at 80% 80%, rgba(229, 193, 88, 0.08), transparent 60%);
+        }
+
+        #fxCanvas, #slashCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 90;
+        }
+
+        .flash-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: white;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 100;
+            transition: opacity 0.05s ease-out;
+        }
+
+        /* Scabbard & Blade Slide Animation Styles */
+        .scabbard-container {
+            position: relative;
+            width: 100%;
+            height: 180px;
+            background: radial-gradient(circle, #181b29 0%, #07080c 100%);
+            border-radius: 1rem;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(229, 193, 88, 0.2);
+        }
+
+        .blade-wrapper {
+            position: relative;
+            width: 80%;
+            height: 40px;
+            display: flex;
+            align-items: center;
+        }
+
+        .scabbard-sheath {
+            position: absolute;
+            right: 10%;
+            width: 65%;
+            height: 24px;
+            background: linear-gradient(90deg, #10121b, #23273a, #10121b);
+            border: 2px solid #a38128;
+            border-radius: 0 12px 12px 0;
+            z-index: 20;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.8);
+        }
+
+        .scabbard-sayajiri {
+            position: absolute;
+            right: -2px;
+            top: -2px;
+            bottom: -2px;
+            width: 16px;
+            background: #e5c158;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .katana-blade {
+            position: absolute;
+            right: 10%;
+            width: 65%;
+            height: 16px;
+            background: linear-gradient(180deg, #e0e0e0 0%, #ffffff 50%, #888888 100%);
+            border-radius: 0 20px 20px 0;
+            z-index: 10;
+            transform: translateX(0);
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: inset 0 0 5px rgba(255,255,255,0.8);
+        }
+
+        .katana-tsuba {
+            position: absolute;
+            left: -12px;
+            top: -8px;
+            width: 18px;
+            height: 32px;
+            background: #e5c158;
+            border-radius: 4px;
+            border: 1px solid #10121b;
+            z-index: 25;
+        }
+
+        .katana-tsuka {
+            position: absolute;
+            left: -90px;
+            top: -4px;
+            width: 80px;
+            height: 24px;
+            background: repeating-linear-gradient(45deg, #10121b, #10121b 8px, #e5c158 8px, #e5c158 12px);
+            border-radius: 12px 0 0 12px;
+            border: 1px solid #a38128;
+            z-index: 25;
+        }
+
+        .katana-blade.unsheathed {
+            transform: translateX(-110%);
+        }
+    </style>
+</head>
+<body class="bg-obsidian-900 text-slate-100 font-sans min-h-screen selection:bg-flame-orange selection:text-white hero-pattern relative overflow-x-hidden">
+
+    <canvas id="fxCanvas"></canvas>
+    <canvas id="slashCanvas"></canvas>
+    <div id="flashLayer" class="flash-overlay"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+        <!-- HEADER BANNER -->
+        <header class="bg-obsidian-800/90 rounded-3xl p-6 md:p-10 gold-border-glow backdrop-blur-md relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-flame-orange to-gold"></div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-8 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gold/10 border border-gold/30 text-gold text-xs font-extrabold uppercase tracking-widest">
+                            <i class="fa-solid fa-scroll text-flame-yellow"></i>
+                            <span>Demon Slayer Corps Archives</span>
+                        </div>
+                        <button id="soundToggleBtn" onclick="toggleAudio()" class="px-3 py-1.5 rounded-lg bg-obsidian-700 border border-slate-700 hover:border-gold text-xs font-bold text-slate-300 flex items-center gap-2 transition-all">
+                            <i id="soundIcon" class="fa-solid fa-volume-high text-gold"></i>
+                            <span id="soundText">Audio FX: ON</span>
+                        </button>
+                    </div>
+
+                    <h1 id="heroTitle" class="font-cinzel text-3xl sm:text-5xl lg:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-slate-100 via-gold-bright to-flame-yellow leading-tight drop-shadow-md">
+                        SPECIAL SURPRISE FOR MY HERO!
+                    </h1>
+
+                    <p id="heroDesc" class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+                        Unseal the secret archives of the Demon Slayer Corps. Test legendary Nichirin blades with unsheathing animations, thunder clashes, colliding tidal waves, and fiery sparks!
+                    </p>
+
+                    <div class="flex flex-wrap gap-4 pt-2">
+                        <button onclick="triggerBladeDraw('thunder')" class="px-5 py-3 rounded-xl font-bold text-obsidian-900 bg-gradient-to-r from-thunder-light to-amber-500 shadow-lg shadow-amber-500/20 hover:scale-105 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-bolt"></i> Thunder Unsheathe
+                        </button>
+                        <button onclick="triggerBladeDraw('water')" class="px-5 py-3 rounded-xl font-bold text-white bg-gradient-to-r from-cyan-500 to-blue-600 shadow-lg shadow-blue-500/20 hover:scale-105 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-water"></i> Water Tidal Wave
+                        </button>
+                        <button onclick="openCustomizeModal()" class="px-5 py-3 rounded-xl font-semibold bg-obsidian-700 hover:bg-obsidian-600 text-slate-200 border border-gold/30 hover:border-gold transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-pen-to-square"></i> Edit Scroll Banner
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-4 flex justify-center">
+                    <div class="bg-gradient-to-b from-obsidian-700 to-obsidian-900 border-2 border-gold/40 rounded-2xl p-6 text-center w-full max-w-xs shadow-2xl relative">
+                        <div class="w-24 h-24 mx-auto my-3 flex items-center justify-center rounded-full bg-gold/10 border border-gold/40 text-gold">
+                            <i class="fa-solid fa-dragon text-5xl text-gold-bright"></i>
+                        </div>
+                        <h2 class="font-cinzel font-bold text-lg text-gold tracking-wide">FINAL SELECTION</h2>
+                        <p class="text-xs uppercase text-slate-400 tracking-widest mt-1">16 Master Slayers</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <nav class="flex flex-wrap justify-center gap-3 bg-obsidian-800/60 p-3 rounded-2xl border border-slate-800 backdrop-blur-sm sticky top-4 z-40">
+            <button onclick="switchTab('swords')" id="tab-swords" class="tab-btn active px-5 py-2.5 rounded-xl font-semibold text-sm transition-all flex items-center gap-2">
+                <i class="fa-solid fa-khanda"></i> Blade Armory
+            </button>
+            <button onclick="switchTab('characters')" id="tab-characters" class="tab-btn px-5 py-2.5 rounded-xl font-semibold text-sm text-slate-300 hover:text-white hover:bg-obsidian-700 transition-all flex items-center gap-2">
+                <i class="fa-solid fa-users"></i> 16 Slayers Roster
+            </button>
+            <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-5 py-2.5 rounded-xl font-semibold text-sm text-slate-300 hover:text-white hover:bg-obsidian-700 transition-all flex items-center gap-2">
+                <i class="fa-solid fa-fire-flame-curved"></i> Breathing Quiz
+            </button>
+            <button onclick="switchTab('clans')" id="tab-clans" class="tab-btn px-5 py-2.5 rounded-xl font-semibold text-sm text-slate-300 hover:text-white hover:bg-obsidian-700 transition-all flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved"></i> Clans & History
+            </button>
+        </nav>
+
+        <section id="sec-swords" class="space-y-8">
+            <div class="text-center max-w-2xl mx-auto space-y-2">
+                <h2 class="font-cinzel text-3xl font-extrabold text-gold">Nichirin Blade Armory</h2>
+                <p class="text-slate-400 text-sm">Select a blade in its scabbard below, then click "Unsheathe & Unleash" to trigger metallic draws and full elemental physics!</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Blade Selector List -->
+                <div id="swordSelectorList" class="lg:col-span-5 space-y-3"></div>
+
+                <!-- Interactive Unsheathing Viewport -->
+                <div class="lg:col-span-7 bg-obsidian-800 rounded-2xl p-6 sm:p-8 gold-border-glow relative min-h-[480px] flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <span id="swordCategory" class="text-xs uppercase font-extrabold text-gold tracking-widest">Thunder Breathing</span>
+                                <h3 id="swordName" class="font-cinzel text-2xl font-black text-slate-100">Zenitsu's Lightning Nichirin</h3>
+                            </div>
+                            <span id="swordColorBadge" class="px-3 py-1 rounded-full text-xs font-bold border border-thunder-light bg-thunder-light/10 text-thunder-light">
+                                Electric Gold
+                            </span>
+                        </div>
+
+                        <!-- Scabbard Interactive Display -->
+                        <div class="scabbard-container my-4">
+                            <div class="blade-wrapper">
+                                <div id="uiScabbardSheath" class="scabbard-sheath">
+                                    <div class="scabbard-sayajiri"></div>
+                                </div>
+                                <div id="uiKatanaBlade" class="katana-blade">
+                                    <div id="uiKatanaTsuba" class="katana-tsuba"></div>
+                                    <div id="uiKatanaTsuka" class="katana-tsuka"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p id="swordLore" class="text-slate-300 text-sm leading-relaxed mb-6">
+                            Displays a streak of electric jagged lightning down the length of the blade. When unsheathed, it unleashes a blinding thunderclap and high-voltage electrical discharge.
+                        </p>
+                    </div>
+
+                    <div class="border-t border-slate-800 pt-4 flex flex-wrap justify-between items-center gap-4">
+                        <div class="text-xs text-slate-400">
+                            Master Swordsmith: <span id="swordsmithName" class="text-slate-200 font-semibold">Tecchin Tecchikawahara</span>
+                        </div>
+                        <button onclick="triggerBladeDraw()" class="px-6 py-3 bg-gradient-to-r from-gold to-flame-yellow text-obsidian-900 font-extrabold text-sm rounded-xl hover:scale-105 active:scale-95 transition-all shadow-lg flex items-center gap-2">
+                            <i class="fa-solid fa-hand-fist"></i> Unsheathe & Unleash
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-characters" class="hidden space-y-10">
+            <div class="text-center max-w-2xl mx-auto space-y-2">
+                <h2 class="font-cinzel text-3xl font-extrabold text-gold">Demon Slayer Corps Roster (16 Slayers)</h2>
+                <p class="text-slate-400 text-sm">Full lineup of the 6 Core Squad protagonists, 9 Hashira Pillars, and Yoriichi Tsugikuni.</p>
+            </div>
+
+            <!-- CORE SQUAD SECTION -->
+            <div class="space-y-4">
+                <div class="flex items-center gap-3 border-b border-gold/30 pb-2">
+                    <i class="fa-solid fa-users-line text-gold text-xl"></i>
+                    <h3 class="font-cinzel text-xl font-bold text-gold-bright tracking-wide">The Core Squad (6 Main Protagonists)</h3>
+                </div>
+                <div id="coreSquadGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+
+            <!-- HASHIRA & LEGEND SECTION -->
+            <div class="space-y-4 pt-6">
+                <div class="flex items-center gap-3 border-b border-flame-orange/30 pb-2">
+                    <i class="fa-solid fa-crown text-flame-orange text-xl"></i>
+                    <h3 class="font-cinzel text-xl font-bold text-flame-yellow tracking-wide">The 9 Hashira & Ancient Legend</h3>
+                </div>
+                <div id="hashiraGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+
+        <section id="sec-quiz" class="hidden space-y-8">
+            <div class="text-center max-w-2xl mx-auto space-y-2">
+                <h2 class="font-cinzel text-3xl font-extrabold text-gold">Breathing Style Affinity Test</h2>
+                <p class="text-slate-400 text-sm">Discover which breathing style aligns with your soul.</p>
+            </div>
+
+            <div class="max-w-2xl mx-auto bg-obsidian-800 rounded-2xl p-6 sm:p-8 gold-border-glow relative">
+                <div id="quizBox" class="space-y-6">
+                    <div class="flex justify-between items-center text-xs text-slate-400 font-bold uppercase tracking-wider">
+                        <span id="quizStepText">Question 1 of 4</span>
+                        <div class="w-32 bg-obsidian-900 h-2 rounded-full overflow-hidden border border-slate-700">
+                            <div id="quizProgressBar" class="bg-gold h-full w-1/4 transition-all duration-300"></div>
+                        </div>
+                    </div>
+
+                    <h3 id="quizQuestion" class="text-xl font-bold text-slate-100">
+                        In the heat of battle against an Upper Rank demon, what is your immediate instinct?
+                    </h3>
+
+                    <div id="quizOptions" class="space-y-3"></div>
+                </div>
+
+                <div id="quizResultBox" class="hidden text-center space-y-6 py-6">
+                    <div class="w-20 h-20 mx-auto rounded-full bg-gold/10 border-2 border-gold flex items-center justify-center text-gold text-4xl">
+                        <i id="resultIcon" class="fa-solid fa-fire"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Your Affinity Result</span>
+                        <h3 id="resultTitle" class="font-cinzel text-3xl font-black text-gold-bright mt-1">Flame Breathing</h3>
+                        <p id="resultDesc" class="text-slate-300 text-sm max-w-md mx-auto mt-3">
+                            You possess an unyielding passion and a burning spirit.
+                        </p>
+                    </div>
+                    <button onclick="resetQuiz()" class="px-6 py-3 bg-obsidian-700 hover:bg-obsidian-600 text-slate-200 border border-gold/40 rounded-xl font-bold text-sm transition-all">
+                        Retake Test
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-clans" class="hidden space-y-8">
+            <div class="text-center max-w-2xl mx-auto space-y-2">
+                <h2 class="font-cinzel text-3xl font-extrabold text-gold">Clans & Heritage Encyclopedia</h2>
+                <p class="text-slate-400 text-sm">Deep historical records of ancient bloodlines and leadership.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="clansGrid"></div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="text-center border-t border-slate-800/80 pt-8 pb-4 text-slate-500 text-xs space-y-2">
+            <p class="font-cinzel text-gold text-sm font-bold">DEMON SLAYER CORPS SECRET ARCHIVES</p>
+            <p>Authorized personnel access only • Unsealed for Corps Operatives</p>
+        </footer>
+    </div>
+
+    <!-- CUSTOM MESSAGE MODAL -->
+    <div id="customizeModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-obsidian-800 border-2 border-gold rounded-2xl p-6 sm:p-8 max-w-lg w-full space-y-5 shadow-2xl relative">
+            <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+                <h3 class="font-cinzel text-xl font-bold text-gold">Customize Banner Scroll</h3>
+                <button onclick="closeCustomizeModal()" class="text-slate-400 hover:text-white text-lg">&times;</button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Header Title</label>
+                    <input type="text" id="modalInputTitle" class="w-full bg-obsidian-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-gold focus:outline-none" value="SPECIAL SURPRISE FOR MY HERO!">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Intro Description</label>
+                    <textarea id="modalInputDesc" rows="4" class="w-full bg-obsidian-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-gold focus:outline-none">Unseal the secret archives of the Demon Slayer Corps. Test legendary Nichirin blades with unsheathing animations, thunder clashes, colliding tidal waves, and fiery sparks!</textarea>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 border-t border-slate-700 pt-4">
+                <button onclick="closeCustomizeModal()" class="px-4 py-2 rounded-xl text-slate-300 hover:bg-obsidian-700 text-sm font-semibold">Cancel</button>
+                <button onclick="saveCustomMessage()" class="px-5 py-2 rounded-xl bg-gold text-obsidian-900 font-extrabold text-sm hover:bg-gold-bright transition-all">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let audioEnabled = true;
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            const btnText = document.getElementById('soundText');
+            const btnIcon = document.getElementById('soundIcon');
+            if (audioEnabled) {
+                btnText.innerText = "Audio FX: ON";
+                btnIcon.className = "fa-solid fa-volume-high text-gold";
+            } else {
+                btnText.innerText = "Audio FX: OFF";
+                btnIcon.className = "fa-solid fa-volume-xmark text-slate-500";
+            }
+        }
+
+        // Metallic Unsheathe Blade Draw Sound Synthesis
+        function playUnsheatheAudio() {
+            if (!audioEnabled) return;
+            const ctx = getAudioContext();
+            const now = ctx.currentTime;
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(2200, now);
+            osc.frequency.exponentialRampToValueAtTime(3800, now + 0.15);
+            osc.frequency.exponentialRampToValueAtTime(1200, now + 0.3);
+
+            gain.gain.setValueAtTime(0.3, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.3);
+        }
+
+        // Thunder Audio Synthesizer
+        function playThunderAudio() {
+            if (!audioEnabled) return;
+            const ctx = getAudioContext();
+            const now = ctx.currentTime;
+
+            const bufferSize = ctx.sampleRate * 0.4;
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+
+            const noise = ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            const noiseFilter = ctx.createBiquadFilter();
+            noiseFilter.type = 'highpass';
+            noiseFilter.frequency.setValueAtTime(1200, now);
+
+            const noiseGain = ctx.createGain();
+            noiseGain.gain.setValueAtTime(0.8, now);
+            noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+
+            noise.connect(noiseFilter);
+            noiseFilter.connect(noiseGain);
+            noiseGain.connect(ctx.destination);
+            noise.start(now);
+
+            const osc = ctx.createOscillator();
+            const oscGain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(140, now);
+            osc.frequency.exponentialRampToValueAtTime(30, now + 1.2);
+
+            oscGain.gain.setValueAtTime(1.0, now);
+            oscGain.gain.exponentialRampToValueAtTime(0.001, now + 1.3);
+
+            osc.connect(oscGain);
+            oscGain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 1.3);
+        }
+
+        // Water Wave Crash Audio Synthesizer
+        function playWaterCrashAudio() {
+            if (!audioEnabled) return;
+            const ctx = getAudioContext();
+            const now = ctx.currentTime;
+
+            const bufferSize = ctx.sampleRate * 2.0;
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+
+            const whiteNoise = ctx.createBufferSource();
+            whiteNoise.buffer = buffer;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(200, now);
+            filter.frequency.linearRampToValueAtTime(800, now + 0.5);
+            filter.frequency.exponentialRampToValueAtTime(150, now + 1.8);
+
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.linearRampToValueAtTime(0.9, now + 0.5);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 1.9);
+
+            whiteNoise.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            whiteNoise.start(now);
+        }
+
+        // Fire Blast Audio Synthesizer
+        function playFireAudio() {
+            if (!audioEnabled) return;
+            const ctx = getAudioContext();
+            const now = ctx.currentTime;
+
+            const bufferSize = ctx.sampleRate * 1.2;
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+
+            const noise = ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(400, now);
+            filter.frequency.linearRampToValueAtTime(700, now + 0.4);
+
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.7, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 1.1);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            noise.start(now);
+        }
+
+        // Insect / Wind Audio Synthesizers
+        function playWindAudio() {
+            if (!audioEnabled) return;
+            const ctx = getAudioContext();
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(600, now);
+            osc.frequency.linearRampToValueAtTime(1200, now + 0.4);
+            gain.gain.setValueAtTime(0.4, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.8);
+        }
+
+        const swordsData = [
+            { id: 'sw_zenitsu', type: 'thunder', name: "Zenitsu's Thunder Nichirin", category: "Thunder Breathing", colorName: "Electric Gold", color: "#ffd700", lore: "Unsheathing unleashes a high-voltage metallic draw followed by a blinding lightning clash and thunderclap.", smith: "Tecchin Tecchikawahara" },
+            { id: 'sw_tanjiro_water', type: 'water', name: "Tanjiro's Water Nichirin", category: "Water Breathing", colorName: "Deep Ocean Blue", color: "#0080ff", lore: "When drawn from its scabbard, two giant tidal waves slam into each other with massive foam spray.", smith: "Hotaru Haganezuka" },
+            { id: 'sw_rengoku', type: 'flame', name: "Rengoku's Flame Blade", category: "Flame Breathing", colorName: "Fiery Crimson", color: "#ff3b00", lore: "Radiates extreme thermal heat, exploding in fiery flame arcs when fully unsheathed.", smith: "Tecchin Tecchikawahara" },
+            { id: 'sw_shinobu', type: 'insect', name: "Shinobu's Stinger Needle", category: "Insect Breathing", colorName: "Wisteria Lavender", color: "#ba55d3", lore: "A delicate poison-coated stinger that releases a glittering butterfly swarm upon unsheatathing.", smith: "Tecchin Tecchikawahara" },
+            { id: 'sw_sanemi', type: 'wind', name: "Sanemi's Wind Katana", category: "Wind Breathing", colorName: "Emerald Green", color: "#50c878", lore: "Razor-sharp blade that summons howling green tornado gusts when drawn.", smith: "Hotaru Haganezuka" }
+        ];
+
+        let activeSword = swordsData[0];
+
+        // 16 HIGH-TIER SLAYERS DATA
+        const coreSquadData = [
+            { id: 'tanjiro', name: 'Tanjiro Kamado', title: 'Sun & Water Slayer', color: '#ff4500', stats: { power: 92, speed: 89, willpower: 100 }, quote: "Set your heart ablaze!", technique: "Hinokami Kagura & Water Forms", icon: "fa-fire" },
+            { id: 'nezuko', name: 'Nezuko Kamado', title: 'Demon Sister', color: '#ff1493', stats: { power: 90, speed: 88, willpower: 98 }, quote: "Humans are to be protected!", technique: "Exploding Blood Art", icon: "fa-droplet" },
+            { id: 'zenitsu', name: 'Zenitsu Agatsuma', title: 'Thunder Slayer', color: '#ffd700', stats: { power: 88, speed: 99, willpower: 85 }, quote: "Master one technique to perfection!", technique: "Thunderclap and Flash", icon: "fa-bolt" },
+            { id: 'inosuke', name: 'Inosuke Hashibira', title: 'Beast Slayer', color: '#20b2aa', stats: { power: 89, speed: 91, willpower: 95 }, quote: "Comin' through!", technique: "Beast Fang Rip", icon: "fa-paw" },
+            { id: 'kanao', name: 'Kanao Tsuyuri', title: 'Flower Slayer', color: '#ffb6c1', stats: { power: 87, speed: 94, willpower: 90 }, quote: "I will follow my heart.", technique: "Flower Breathing: Equinoctial Eye", icon: "fa-fan" },
+            { id: 'genya', name: 'Genya Shinazugawa', title: 'Demon Consumer', color: '#8a2be2', stats: { power: 86, speed: 84, willpower: 96 }, quote: "I'll do whatever it takes!", technique: "Repetitive Action & Double Barrel Shotgun", icon: "fa-crosshairs" }
+        ];
+
+        const hashiraData = [
+            { id: 'giyu', name: 'Giyu Tomioka', title: 'Water Hashira', color: '#1e90ff', stats: { power: 94, speed: 93, willpower: 92 }, quote: "Calm your mind like still water.", technique: "11th Form: Dead Calm", icon: "fa-water" },
+            { id: 'rengoku', name: 'Kyojuro Rengoku', title: 'Flame Hashira', color: '#ff3b00', stats: { power: 96, speed: 92, willpower: 100 }, quote: "Set your heart ablaze!", technique: "9th Form: Rengoku", icon: "fa-fire-flame-curved" },
+            { id: 'tengen', name: 'Tengen Uzui', title: 'Sound Hashira', color: '#ff8c00', stats: { power: 95, speed: 98, willpower: 90 }, quote: "Flamboyant victory!", technique: "Musical Score", icon: "fa-music" },
+            { id: 'shinobu', name: 'Shinobu Kocho', title: 'Insect Hashira', color: '#ba55d3', stats: { power: 70, speed: 97, willpower: 95 }, quote: "A swift sting of poison.", technique: "Butterfly Dance", icon: "fa-bug" },
+            { id: 'muichiro', name: 'Muichiro Tokito', title: 'Mist Hashira', color: '#708090', stats: { power: 93, speed: 96, willpower: 91 }, quote: "Lost in the mist.", technique: "Obscuring Clouds", icon: "fa-cloud" },
+            { id: 'mitsuri', name: 'Mitsuri Kanroji', title: 'Love Hashira', color: '#ff69b4', stats: { power: 92, speed: 94, willpower: 92 }, quote: "Love overcomes all!", technique: "Love Shower", icon: "fa-heart" },
+            { id: 'obanai', name: 'Iguro Obanai', title: 'Serpent Hashira', color: '#9370db', stats: { power: 91, speed: 93, willpower: 93 }, quote: "Slither through defenses.", technique: "Serpent Strike", icon: "fa-staff-snake" },
+            { id: 'sanemi', name: 'Sanemi Shinazugawa', title: 'Wind Hashira', color: '#2e8b57', stats: { power: 95, speed: 95, willpower: 97 }, quote: "Shred all demons!", technique: "Dust Whirlwind", icon: "fa-wind" },
+            { id: 'gyomei', name: 'Gyomei Himejima', title: 'Stone Hashira', color: '#8b4513', stats: { power: 100, speed: 85, willpower: 99 }, quote: "Namu Amida Butsu.", technique: "Volcanic Rock", icon: "fa-mound" },
+            { id: 'yoriichi', name: 'Yoriichi Tsugikuni', title: 'Creator of Sun Breathing', color: '#ffd700', stats: { power: 100, speed: 100, willpower: 100 }, quote: "All practitioners must reach this path.", technique: "13th Sun Breathing Form", icon: "fa-sun" }
+        ];
+
+        const clansData = [
+            { name: "Kamado Lineage", icon: "fa-sun", color: "text-flame-yellow", desc: "Keepers of the Hinokami Kagura dance and Sun Breathing secrets." },
+            { name: "Rengoku Clan", icon: "fa-fire-flame-curved", color: "text-flame-orange", desc: "Prestigious line of passionate Flame Hashira warriors." },
+            { name: "Ubuyashiki Leadership", icon: "fa-crown", color: "text-gold", desc: "Wise leaders who established and guide the Demon Slayer Corps." },
+            { name: "Tsugikuni Legacy", icon: "fa-moon", color: "text-purple-400", desc: "Ancient bloodline linked to the origin of all Breathing Techniques." }
+        ];
+
+        const quizQuestions = [
+            {
+                q: "In the heat of battle against an Upper Rank, what is your strength?",
+                options: [
+                    { text: "Explosive speed and lightning instincts", style: "Thunder" },
+                    { text: "Calm fluid adaptability and defense", style: "Water" },
+                    { text: "Unbreakable fiery passion and strength", style: "Flame" },
+                    { text: "Precision tactics and agility", style: "Insect" }
+                ]
+            },
+            {
+                q: "Which weapon design fits your fighting style best?",
+                options: [
+                    { text: "Jagged lightning katana edge", style: "Thunder" },
+                    { text: "Flowing smooth water blade", style: "Water" },
+                    { text: "Heavy burning crimson blade", style: "Flame" },
+                    { text: "Poison-coated needle stinger", style: "Insect" }
+                ]
+            }
+        ];
+
+        let quizIndex = 0;
+        let quizScores = { Thunder: 0, Water: 0, Flame: 0, Insect: 0 };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSwordsList();
+            render16Characters();
+            renderClans();
+            setupQuiz();
+            initBackgroundFX();
+        });
+
+        function switchTab(tabName) {
+            ['swords', 'characters', 'quiz', 'clans'].forEach(t => {
+                document.getElementById(`sec-${t}`).classList.add('hidden');
+                document.getElementById(`tab-${t}`).classList.remove('active');
+            });
+            document.getElementById(`sec-${tabName}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+
+        function renderSwordsList() {
+            const list = document.getElementById('swordSelectorList');
+            list.innerHTML = '';
+
+            swordsData.forEach((s, idx) => {
+                const item = document.createElement('div');
+                item.className = `p-4 rounded-xl border border-slate-800 bg-obsidian-800/80 hover:border-gold/50 cursor-pointer transition-all flex items-center gap-4 ${idx === 0 ? 'border-gold bg-obsidian-700/50' : ''}`;
+                item.onclick = () => {
+                    document.querySelectorAll('#swordSelectorList > div').forEach(el => el.classList.remove('border-gold', 'bg-obsidian-700/50'));
+                    item.classList.add('border-gold', 'bg-obsidian-700/50');
+                    selectSword(s);
+                };
+
+                item.innerHTML = `
+                    <div class="w-10 h-10 rounded-lg bg-obsidian-900 flex items-center justify-center text-lg shrink-0" style="color:${s.color}">
+                        <i class="fa-solid fa-khanda"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-sm text-slate-200">${s.name}</h4>
+                        <p class="text-xs text-slate-400">${s.category} • ${s.colorName}</p>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function selectSword(s) {
+            activeSword = s;
+            document.getElementById('swordCategory').innerText = s.category;
+            document.getElementById('swordName').innerText = s.name;
+            document.getElementById('swordColorBadge').innerText = s.colorName;
+            document.getElementById('swordColorBadge').style.borderColor = s.color;
+            document.getElementById('swordColorBadge').style.color = s.color;
+            document.getElementById('swordLore').innerText = s.lore;
+            document.getElementById('swordsmithName').innerText = s.smith;
+
+            // Reset katana blade position inside scabbard
+            const blade = document.getElementById('uiKatanaBlade');
+            blade.classList.remove('unsheathed');
+            blade.style.background = `linear-gradient(180deg, #ffffff 0%, ${s.color} 50%, #444444 100%)`;
+        }
+
+        function triggerBladeDraw(forcedType) {
+            const type = forcedType || activeSword.type;
+            const blade = document.getElementById('uiKatanaBlade');
+
+            // 1. Play Metallic Unsheathe Audio & Slide Blade Out of Scabbard
+            playUnsheatheAudio();
+            blade.classList.add('unsheathed');
+
+            // 2. Delay elemental canvas explosion slightly to sync with fully unsheathed moment
+            setTimeout(() => {
+                if (type === 'thunder') {
+                    playThunderAudio();
+                    flashScreen();
+                    animateLightningClash();
+                } else if (type === 'water') {
+                    playWaterCrashAudio();
+                    animateTidalWaveCrash();
+                } else if (type === 'flame') {
+                    playFireAudio();
+                    animateFireExplosion();
+                } else if (type === 'wind') {
+                    playWindAudio();
+                    animateWindTornado();
+                } else {
+                    playWindAudio();
+                    animateButterflySwarm();
+                }
+
+                // Auto-sheathe blade after 2.5 seconds
+                setTimeout(() => {
+                    blade.classList.remove('unsheathed');
+                }, 2500);
+            }, 300);
+        }
+
+        function flashScreen() {
+            const flash = document.getElementById('flashLayer');
+            flash.style.opacity = '0.8';
+            setTimeout(() => { flash.style.opacity = '0'; }, 100);
+        }
+
+        // --- ANIMATIONS ---
+        function animateLightningClash() {
+            const canvas = document.getElementById('slashCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            let startTime = null;
+            const duration = 600;
+
+            function drawBolt(startX, startY, endX, endY) {
+                ctx.beginPath();
+                ctx.moveTo(startX, startY);
+                let curX = startX, curY = startY;
+                const steps = 12;
+                for (let i = 0; i < steps; i++) {
+                    const nextX = curX + (endX - startX) / steps + (Math.random() - 0.5) * 60;
+                    const nextY = curY + (endY - startY) / steps + (Math.random() - 0.5) * 60;
+                    ctx.lineTo(nextX, nextY);
+                    curX = nextX; curY = nextY;
+                }
+                ctx.lineTo(endX, endY);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 4;
+                ctx.shadowColor = '#ffd700';
+                ctx.shadowBlur = 20;
+                ctx.stroke();
+            }
+
+            function frame(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const progress = timestamp - startTime;
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const midX = canvas.width / 2;
+                const midY = canvas.height / 2;
+
+                drawBolt(100, 0, midX, midY);
+                drawBolt(canvas.width - 100, 0, midX, midY);
+
+                for (let i = 0; i < 25; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const dist = Math.random() * 150 * (progress / duration);
+                    const px = midX + Math.cos(angle) * dist;
+                    const py = midY + Math.sin(angle) * dist;
+
+                    ctx.beginPath();
+                    ctx.arc(px, py, Math.random() * 4 + 2, 0, Math.PI * 2);
+                    ctx.fillStyle = Math.random() > 0.5 ? '#ffd700' : '#ffffff';
+                    ctx.fill();
+                }
+
+                if (progress < duration) requestAnimationFrame(frame);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            requestAnimationFrame(frame);
+        }
+
+        function animateTidalWaveCrash() {
+            const canvas = document.getElementById('slashCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            let startTime = null;
+            const duration = 1200;
+
+            function frame(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const elapsed = timestamp - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                const midX = canvas.width / 2;
+                const waveHeight = canvas.height * 0.5;
+
+                const leftWaveX = progress * (midX + 100);
+                ctx.beginPath();
+                ctx.moveTo(0, canvas.height);
+                ctx.quadraticCurveTo(leftWaveX * 0.5, canvas.height - waveHeight * Math.sin(progress * Math.PI), leftWaveX, canvas.height);
+                ctx.fillStyle = 'rgba(0, 150, 255, 0.7)';
+                ctx.fill();
+
+                const rightWaveX = canvas.width - (progress * (midX + 100));
+                ctx.beginPath();
+                ctx.moveTo(canvas.width, canvas.height);
+                ctx.quadraticCurveTo(canvas.width - (canvas.width - rightWaveX) * 0.5, canvas.height - waveHeight * Math.sin(progress * Math.PI), rightWaveX, canvas.height);
+                ctx.fillStyle = 'rgba(0, 200, 255, 0.7)';
+                ctx.fill();
+
+                if (progress > 0.4) {
+                    for (let i = 0; i < 40; i++) {
+                        const sx = midX + (Math.random() - 0.5) * 200;
+                        const sy = canvas.height - (Math.random() * waveHeight * 1.2);
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, Math.random() * 6 + 2, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                        ctx.fill();
+                    }
+                }
+
+                if (progress < 1) requestAnimationFrame(frame);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            requestAnimationFrame(frame);
+        }
+
+        function animateFireExplosion() {
+            const canvas = document.getElementById('slashCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            let startTime = null;
+            const duration = 800;
+
+            function frame(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const elapsed = timestamp - startTime;
+                const progress = elapsed / duration;
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const midX = canvas.width / 2;
+                const midY = canvas.height / 2;
+
+                for (let i = 0; i < 60; i++) {
+                    const angle = (i / 60) * Math.PI * 2;
+                    const speed = 300 + Math.random() * 200;
+                    const px = midX + Math.cos(angle) * speed * progress;
+                    const py = midY + Math.sin(angle) * speed * progress;
+
+                    ctx.beginPath();
+                    ctx.arc(px, py, (1 - progress) * 12 + 2, 0, Math.PI * 2);
+                    ctx.fillStyle = i % 2 === 0 ? '#ff3b00' : '#ffb700';
+                    ctx.shadowColor = '#ff3b00';
+                    ctx.shadowBlur = 15;
+                    ctx.fill();
+                }
+
+                if (progress < 1) requestAnimationFrame(frame);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            requestAnimationFrame(frame);
+        }
+
+        function animateWindTornado() {
+            const canvas = document.getElementById('slashCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            let startTime = null;
+            const duration = 900;
+
+            function frame(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const progress = (timestamp - startTime) / duration;
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const midX = canvas.width / 2;
+
+                for (let i = 0; i < 40; i++) {
+                    const radius = (1 - progress) * 150 + i * 4;
+                    const angle = progress * Math.PI * 6 + i * 0.2;
+                    const px = midX + Math.cos(angle) * radius;
+                    const py = canvas.height - (i * 15) - (progress * 200);
+
+                    ctx.beginPath();
+                    ctx.arc(px, py, 4, 0, Math.PI * 2);
+                    ctx.fillStyle = '#50c878';
+                    ctx.shadowColor = '#50c878';
+                    ctx.shadowBlur = 10;
+                    ctx.fill();
+                }
+
+                if (progress < 1) requestAnimationFrame(frame);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            requestAnimationFrame(frame);
+        }
+
+        function animateButterflySwarm() {
+            const canvas = document.getElementById('slashCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            let startTime = null;
+            const duration = 1000;
+
+            function frame(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const progress = (timestamp - startTime) / duration;
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const midX = canvas.width / 2;
+                const midY = canvas.height / 2;
+
+                for (let i = 0; i < 35; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const dist = progress * 350;
+                    const px = midX + Math.cos(angle) * dist;
+                    const py = midY + Math.sin(angle) * dist;
+
+                    ctx.beginPath();
+                    ctx.arc(px, py, 5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ba55d3';
+                    ctx.shadowColor = '#ba55d3';
+                    ctx.shadowBlur = 12;
+                    ctx.fill();
+                }
+
+                if (progress < 1) requestAnimationFrame(frame);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            requestAnimationFrame(frame);
+        }
+
+        function initBackgroundFX() {
+            const canvas = document.getElementById('fxCanvas');
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+        }
+
+        function render16Characters() {
+            const coreGrid = document.getElementById('coreSquadGrid');
+            const hashiraGrid = document.getElementById('hashiraGrid');
+            coreGrid.innerHTML = '';
+            hashiraGrid.innerHTML = '';
+
+            coreSquadData.forEach(c => coreGrid.appendChild(createCharacterCard(c, 'Core Squad')));
+            hashiraData.forEach(c => hashiraGrid.appendChild(createCharacterCard(c, 'Hashira')));
+        }
+
+        function createCharacterCard(c, groupTag) {
+            const card = document.createElement('div');
+            card.className = "bg-obsidian-800 rounded-2xl p-6 gold-border-glow hover:border-gold transition-all duration-300 flex flex-col justify-between";
+
+            card.innerHTML = `
+                <div>
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <span class="text-[10px] uppercase font-black tracking-widest px-2.5 py-1 rounded-md bg-obsidian-900 border border-slate-700 text-gold">${groupTag}</span>
+                            <h3 class="font-cinzel text-xl font-extrabold text-slate-100 mt-2">${c.name}</h3>
+                            <p class="text-xs text-slate-400 font-medium">${c.title}</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-obsidian-900 border border-slate-700 flex items-center justify-center text-lg" style="color:${c.color}">
+                            <i class="fa-solid ${c.icon}"></i>
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-slate-300 italic my-3 bg-obsidian-900/50 p-2.5 rounded-lg border-l-2 border-gold">"${c.quote}"</p>
+
+                    <div class="space-y-2 my-4">
+                        ${renderStatBar('Power', c.stats.power, c.color)}
+                        ${renderStatBar('Speed', c.stats.speed, c.color)}
+                        ${renderStatBar('Willpower', c.stats.willpower, c.color)}
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-slate-800 flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-slate-400">${c.technique}</span>
+                    <button onclick="triggerBladeDraw('${c.id.includes('zenitsu') ? 'thunder' : (c.id.includes('giyu') || c.id.includes('tanjiro') ? 'water' : (c.id.includes('sanemi') ? 'wind' : 'flame'))}')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white shadow-md hover:scale-105 transition-all" style="background:${c.color}">
+                        Unsheathe FX
+                    </button>
+                </div>
+            `;
+            return card;
+        }
+
+        function renderStatBar(label, value, color) {
+            return `
+                <div>
+                    <div class="flex justify-between text-[10px] font-bold text-slate-400 mb-0.5">
+                        <span>${label}</span>
+                        <span>${value}%</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-obsidian-900 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full" style="width:${value}%; background:${color}"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderClans() {
+            const grid = document.getElementById('clansGrid');
+            grid.innerHTML = '';
+            clansData.forEach(clan => {
+                const card = document.createElement('div');
+                card.className = "bg-obsidian-800 p-6 rounded-2xl gold-border-glow space-y-3";
+                card.innerHTML = `
+                    <div class="w-12 h-12 rounded-xl bg-obsidian-900 border border-slate-700 flex items-center justify-center text-2xl ${clan.color}">
+                        <i class="fa-solid ${clan.icon}"></i>
+                    </div>
+                    <h3 class="font-cinzel font-bold text-lg text-slate-100">${clan.name}</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">${clan.desc}</p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function setupQuiz() {
+            const q = quizQuestions[quizIndex];
+            document.getElementById('quizStepText').innerText = `Question ${quizIndex + 1} of ${quizQuestions.length}`;
+            document.getElementById('quizProgressBar').style.width = `${((quizIndex + 1) / quizQuestions.length) * 100}%`;
+            document.getElementById('quizQuestion').innerText = q.q;
+
+            const optsBox = document.getElementById('quizOptions');
+            optsBox.innerHTML = '';
+
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl bg-obsidian-900 hover:bg-obsidian-700 border border-slate-800 hover:border-gold/50 text-slate-200 text-sm font-semibold transition-all flex justify-between items-center";
+                btn.innerHTML = `<span>${opt.text}</span> <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>`;
+                btn.onclick = () => answerQuiz(opt.style);
+                optsBox.appendChild(btn);
+            });
+        }
+
+        function answerQuiz(style) {
+            quizScores[style] = (quizScores[style] || 0) + 1;
+            quizIndex++;
+            if (quizIndex < quizQuestions.length) {
+                setupQuiz();
+            } else {
+                document.getElementById('quizBox').classList.add('hidden');
+                document.getElementById('quizResultBox').classList.remove('hidden');
+                triggerBladeDraw(style.toLowerCase());
+            }
+        }
+
+        function resetQuiz() {
+            quizIndex = 0;
+            quizScores = { Thunder: 0, Water: 0, Flame: 0, Insect: 0 };
+            document.getElementById('quizResultBox').classList.add('hidden');
+            document.getElementById('quizBox').classList.remove('hidden');
+            setupQuiz();
+        }
+
+        function openCustomizeModal() {
+            document.getElementById('customizeModal').classList.remove('opacity-0', 'pointer-events-none');
+        }
+
+        function closeCustomizeModal() {
+            document.getElementById('customizeModal').classList.add('opacity-0', 'pointer-events-none');
+        }
+
+        function saveCustomMessage() {
+            const title = document.getElementById('modalInputTitle').value;
+            const desc = document.getElementById('modalInputDesc').value;
+            if (title.trim()) document.getElementById('heroTitle').innerText = title;
+            if (desc.trim()) document.getElementById('heroDesc').innerText = desc;
+            closeCustomizeModal();
+            triggerBladeDraw('thunder');
+        }
+    </script>
+</body>
+</html>
