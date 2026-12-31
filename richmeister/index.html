@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Richmeister Nickname Generator</title>
+  <style>
+    :root {
+      --bg: #0e1015;
+      --panel: #161922;
+      --border: #2b3142;
+      --gold: #e0b354;
+      --text: #ede6d8;
+      --muted: #9b9588;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+    }
+    .card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      display: grid;
+      gap: 1.1rem;
+    }
+    .eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 700;
+    }
+    h1 { font-size: 1.6rem; }
+    .controls { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    input, select, button {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 0.7rem 0.9rem;
+      font-size: 0.95rem;
+    }
+    input, select {
+      background: #0e1015;
+      color: var(--text);
+      flex: 1 1 180px;
+    }
+    button {
+      background: var(--gold);
+      color: #0e1015;
+      border-color: var(--gold);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .output {
+      background: #0e1015;
+      border: 1px solid rgba(224, 179, 84, 0.35);
+      border-radius: 12px;
+      padding: 1.1rem;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--gold);
+      min-height: 3.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .copy-btn {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border);
+      font-size: 0.8rem;
+      padding: 0.45rem 0.7rem;
+    }
+    .back { color: var(--muted); font-size: 0.85rem; text-decoration: none; }
+    .back:hover { color: var(--gold); }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="eyebrow">PapaMojo / richmeister</div>
+    <h1>The Richmeister Nickname Generator</h1>
+    <div class="controls">
+      <input id="baseName" type="text" placeholder="Optional base name (e.g. Rich)">
+      <select id="vibe">
+        <option value="classic">Classic</option>
+        <option value="arcade">Arcade</option>
+        <option value="radio">Shortwave / Ops</option>
+      </select>
+      <button id="generateBtn" type="button">Generate</button>
+    </div>
+    <div class="output">
+      <span id="result">The Richmeister</span>
+      <button id="copyBtn" class="copy-btn" type="button">Copy</button>
+    </div>
+    <a class="back" href="../">&larr; Back to PapaMojo Hub</a>
+  </main>
+
+  <script>
+    const prefixes = {
+      classic: ["Grand", "Baron", "Captain", "Sir", "Old Man", "Professor"],
+      arcade: ["Turbo", "Zero", "Byte", "Pixel", "Neon", "Overclock"],
+      radio: ["Bravo", "Static", "Ghost", "Cipher", "Vector", "Echo"]
+    };
+    const cores = ["Richmeister", "Richey", "Rich-o-Matic", "Richzilla", "The Rich"];
+    const suffixes = {
+      classic: ["of the Yard", "Prime", "the Third", "Sr."],
+      arcade: ["99", "DX", "v2.0", "MK-IV"],
+      radio: ["Actual", "One", "Net", "7.107"]
+    };
+
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const baseInput = document.getElementById("baseName");
+    const vibeSelect = document.getElementById("vibe");
+    const resultEl = document.getElementById("result");
+
+    function generate() {
+      const vibe = vibeSelect.value;
+      const custom = baseInput.value.trim();
+      const core = custom ? `${custom}meister` : pick(cores);
+      resultEl.textContent = `${pick(prefixes[vibe])} ${core} ${pick(suffixes[vibe])}`;
+    }
+
+    document.getElementById("generateBtn").addEventListener("click", generate);
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(resultEl.textContent);
+        document.getElementById("copyBtn").textContent = "Copied";
+        setTimeout(() => (document.getElementById("copyBtn").textContent = "Copy"), 1200);
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>
